@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd"
+        require-authentication="anonymous-all">
+
+    <actions>
+        <entity-find-one entity-name="tutorial.Tutorial" value-field="tutorial"/>
+    </actions>
+
+    <widgets>
+        <container>
+            <label text="Tutorial Detail"/>
+            <label text="ID: ${tutorial.tutorialId}"/>
+            <label text="Description: ${tutorial.description}"/>
+        </container>
+    </widgets>
+
+</screen>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/service-definition-3.xsd">
+
+    <service verb="create" noun="Person">
+        <in-parameters>
+            <parameter name="partyId" required="true" />
+            <parameter name="firstName" required="true" />
+            <parameter name="lastName" required="true" />
+        </in-parameters>
+        <actions>
+            <script><![CDATA[
+                EntityValue newParty = ec.entity.makeValue("party.Party")
+                newParty.set("partyId", partyId)
+                newParty.set("partyTypeEnumId", "PERSON")
+                newParty.set("createdDate", ec.user.nowTimestamp)
+                newParty.create()
+
+                EntityValue newPerson = ec.entity.makeValue("party.Person")
+                newPerson.set("partyId", partyId)
+                newPerson.set("firstName", firstName)
+                newPerson.set("lastName", lastName)
+                newPerson.create()
+            ]]></script>
+        </actions>
+    </service>
+
+    <service verb="create" noun="PartyRelationship">
+        <in-parameters>
+            <parameter name="fromPartyId" required="true" />
+            <parameter name="toPartyId" required="true" />
+            <parameter name="roleTypeId" required="true" />
+        </in-parameters>
+        <actions>
+            <script><![CDATA[
+                import org.moqui.entity.EntityValue
+                
+                // Duplicate check
+                EntityValue existing = ec.entity.find("party.PartyRelationship")
+                    .condition("fromPartyId", fromPartyId)
+                    .condition("toPartyId", toPartyId)
+                    .condition("roleTypeId", roleTypeId)
+                    .condition("thruDate", null)
+                    .one()
+                
+                if (existing) {
+                    ec.message.addError("This relationship is already active!")
+                    return
+                }
+
+                EntityValue newRel = ec.entity.makeValue("party.PartyRelationship")
+                newRel.setAll(context)
+                newRel.set("fromDate", ec.user.nowTimestamp)
+                newRel.create()
+            ]]></script>
+        </actions>
+    </service>
+</services>

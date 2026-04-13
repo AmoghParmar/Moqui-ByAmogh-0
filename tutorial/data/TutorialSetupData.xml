@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-facade-xml type="seed">
+    <!-- Tutorial artifacts/authz to ensure it shows in menus for admins and others -->
+    <artifactGroups artifactGroupId="TUTORIAL_APP" description="Tutorial Component (via root screen)">
+        <artifacts artifactName="component://tutorial/screen/tutorial.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
+        <!-- Give full permissions to the ADMIN user group -->
+        <authz artifactAuthzId="TUTORIAL_APP_ADMIN" userGroupId="ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    </artifactGroups>
+
+    <!-- Optional: Add some initial data for the Tutorial entity if desired -->
+    <tutorial.Tutorial tutorialId="TUT-01" description="Moqui Basics Tutorial"/>
+    <tutorial.Tutorial tutorialId="TUT-02" description="Developing Screen Components"/>
+</entity-facade-xml>

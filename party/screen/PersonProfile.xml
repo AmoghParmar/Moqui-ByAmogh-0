@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd"
+    require-authentication="anonymous-all">
+
+    <parameter name="partyId" required="true"/>
+
+    <transition name="addContactMech">
+        <actions>
+            <set field="contactMechId" from="ec.entity.sequencedIdPrimary('party.ContactMech', null, null)"/>
+            <service-call name="create#party.ContactMech" in-map="context"/>
+            <service-call name="create#party.PartyContactMech" in-map="context + [fromDate: ec.user.nowTimestamp]"/>
+        </actions>
+        <default-response url="."/>
+    </transition>
+
+    <transition name="deactivateContact">
+        <actions>
+            <service-call name="update#party.PartyContactMech" 
+                          in-map="[partyId:partyId, contactMechId:contactMechId, fromDate:fromDate, thruDate:ec.user.nowTimestamp]"/>
+        </actions>
+        <default-response url="."/>
+    </transition>
+
+    <transition name="reactivateContact">
+        <actions>
+            <service-call name="update#party.PartyContactMech" 
+                          in-map="[partyId:partyId, contactMechId:contactMechId, fromDate:fromDate, thruDate:null]"/>
+        </actions>
+        <default-response url="."/>
+    </transition>
+
+    <transition name="addToGroup">
+        <actions>
+            <service-call name="party.PartyService.create#PartyRelationship" 
+                          in-map="[fromPartyId:partyId, toPartyId:toPartyId, roleTypeId:'MEMBER']"/>
+        </actions>
+        <default-response url="."/>
+    </transition>
+
+    <actions>
+        <entity-find-one entity-name="party.PartyDetail" value-field="partyDetail"/>
+        
+        <entity-find entity-name="party.PartyContactDetail" list="contactDetailList">
+            <econdition field-name="partyId" from="partyId"/>
+        </entity-find>
+
+        <entity-find entity-name="party.PartyRelationship" list="groupRelList">
+            <econdition field-name="fromPartyId" from="partyId"/>
+            <econdition field-name="roleTypeId" value="MEMBER"/>
+        </entity-find>
+
+        <entity-find entity-name="party.PartyGroup" list="allGroups">
+            <order-by field-name="groupName"/>
+        </entity-find>
+    </actions>
+
+    <widgets>
+        <label text="Profile for ${partyDetail.firstName ?: ''} ${partyDetail.lastName ?: ''} ${partyDetail.groupName ?: ''}" type="h2"/>
+
+        <!-- CONTACT SECTION -->
+        <container-box>
+            <box-header title="Contact Mechanisms"/>
+            <box-body>
+                <form-list name="ContactList" list="contactDetailList" skip-form="true">
+                    <field name="contactMechTypeId"><default-field title="Type"><display/></default-field></field>
+                    <field name="infoString"><default-field title="Info"><display/></default-field></field>
+                    <field name="fromDate"><default-field title="From"><display/></default-field></field>
+                    <field name="actions">
+                        <default-field title="Actions">
+                            <link url="deactivateContact" text="Deactivate" btn-type="danger" condition="!thruDate"
+                                  parameter-map="[partyId:partyId, contactMechId:contactMechId, fromDate:fromDate]"/>
+                            <link url="reactivateContact" text="Reactivate" btn-type="success" condition="thruDate"
+                                  parameter-map="[partyId:partyId, contactMechId:contactMechId, fromDate:fromDate]"/>
+                        </default-field>
+                    </field>
+                </form-list>
+            </box-body>
+        </container-box>
+
+        <!-- ADD CONTACT DIALOG -->
+        <container-dialog id="AddContactDialog" button-text="Add Contact">
+            <form-single name="AddContactForm" transition="addContactMech">
+                <field name="partyId"><default-field><hidden/></default-field></field>
+                <field name="contactMechTypeId">
+                    <default-field title="Type">
+                        <drop-down>
+                            <option key="EMAIL" text="Email"/>
+                            <option key="TELECOM_NUMBER" text="Phone"/>
+                        </drop-down>
+                    </default-field>
+                </field>
+                <field name="infoString"><default-field title="Value"><text-line/></default-field></field>
+                <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+            </form-single>
+        </container-dialog>
+
+        <section-spacer/>
+
+        <!-- RELATIONSHIPS SECTION -->
+        <container-box>
+            <box-header title="Group Memberships"/>
+            <box-body>
+                <form-list name="RelationshipList" list="groupRelList" skip-form="true">
+                    <field name="toPartyId"><default-field title="Group ID"><display/></default-field></field>
+                    <field name="fromDate"><default-field title="Joined"><display/></default-field></field>
+                </form-list>
+            </box-body>
+        </container-box>
+
+        <!-- ADD TO GROUP DIALOG -->
+        <container-dialog id="AddToGroupDialog" button-text="Add to Group">
+            <form-single name="AddToGroupForm" transition="addToGroup">
+                <field name="partyId"><default-field><hidden/></default-field></field>
+                <field name="toPartyId">
+                    <default-field title="Select Group">
+                        <drop-down>
+                            <list-options list="allGroups" key="${partyId}" text="${groupName}"/>
+                        </drop-down>
+                    </default-field>
+                </field>
+                <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+            </form-single>
+        </container-dialog>
+    </widgets>
+</screen>

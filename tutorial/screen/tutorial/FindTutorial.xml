@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd" require-authentication="anonymous-all">
+
+    <transition name="createTutorial">
+        <service-call name="tutorial.TutorialServices.create#TutorialGroovy"/>
+        <default-response url="."/>
+    </transition>
+
+    <transition name="updateTutorial">
+        <service-call name="update#tutorial.Tutorial"/>
+        <default-response url="."/>
+    </transition>
+
+    <transition name="deleteTutorial">
+        <service-call name="delete#tutorial.Tutorial"/>
+        <default-response url="."/>
+    </transition>
+
+    <actions>
+        <entity-find entity-name="tutorial.Tutorial" list="tutorialList">
+            <search-form-inputs/>
+        </entity-find>
+    </actions>
+
+    <widgets>
+        <container-dialog id="CreateTutorialDialog" button-text="Create Tutorial">
+            <form-single name="CreateTutorial" transition="createTutorial">
+                <auto-fields-entity entity-name="tutorial.Tutorial" field-type="edit"/>
+
+                <field name="tutorialId">
+                    <default-field><display/></default-field>
+                </field>
+                <field name="submitButton">
+                    <default-field title="Create"><submit/></default-field>
+                </field>
+            </form-single>
+        </container-dialog>
+
+        <container-dialog id="EditTutorialDialog" button-text="Edit Tutorial">
+            <form-single name="EditTutorial" transition="updateTutorial">
+            <field name="tutorialId">
+                <default-field><hidden/></default-field>
+            </field>
+                <auto-fields-entity entity-name="tutorial.Tutorial" field-type="edit"/>
+
+<field name="tutorialId">
+    <default-field><display/></default-field>
+</field>
+                <field name="submitButton">
+                    <default-field title="Update"><submit/></default-field>
+                </field>
+            </form-single>
+        </container-dialog>
+
+        <form-list name="ListTutorials" list="tutorialList" header-dialog="true" skip-form="true">
+            <auto-fields-entity entity-name="tutorial.Tutorial" field-type="find-display"/>
+            <field name="description">
+                <header-field show-order-by="true"><text-find hide-options="true"/></header-field>
+                <default-field><display/></default-field>
+            </field>
+            <field name="editButton">
+                <default-field>
+                    <link text="Edit" url=".">
+                        <parameter name="tutorialId" from="tutorialId"/>
+                        <parameter name="description" from="description"/>
+                    </link>
+                </default-field>
+            </field>
+            <field name="deleteButton">
+                <default-field>
+
+                    <link text="Delete" url="deleteTutorial" confirmation="Are youu suree.?">
+                        <parameter name="tutorialId" from="tutorialId"/>
+                        <parameter name="moquiSessionToken" from="ec.web.sessionToken"/>
+                    </link>
+                </default-field>
+            </field>
+            <field name="viewButton">
+                <default-field>
+                    <link text="View" url="ViewTutorial">
+                        <parameter name="tutorialId" from="tutorialId"/>
+                    </link>
+                </default-field>
+            </field>
+        </form-list>
+    </widgets>
+
+</screen>
