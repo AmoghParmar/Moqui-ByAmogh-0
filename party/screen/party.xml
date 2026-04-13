@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-3.xsd"
-    default-menu-title="Party" default-menu-index="1" require-authentication="anonymous-all">
+    require-authentication="anonymous-all">
 
-    <subscreens default-item="PartyScreen">
-        <subscreens-item name="PartyScreen" location="component://party/screen/PartyScreen.xml" menu-title="Party List"/>
-        <subscreens-item name="PersonProfile" location="component://party/screen/PersonProfile.xml" menu-title="Person Profile" menu-include="false"/>
-    </subscreens>
+    <subscreens default-item="FindParty"/>
 
     <widgets>
-        <subscreens-menu id="PartySubMenu"/>
+        <label type="h1" text="Party Application"/>
         <subscreens-active/>
     </widgets>
+
 </screen>
